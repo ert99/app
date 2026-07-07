@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure ID Panel</title>
+    <style>
+        body { font-family: sans-serif; max-width: 450px; margin: 40px auto; padding: 20px; background-color: #f9f9f9; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 8px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 12px; cursor: pointer; border: none; border-radius: 4px; background: #007bff; color: white; font-weight: bold; }
+        button:hover { background: #0056b3; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 10px; border-bottom: 1px solid #eee; }
+        .admin-section { border-top: 3px solid #333; padding-top: 20px; margin-top: 30px; }
+        .hidden { display: none; }
+        
+        /* Admin Dashboard Layout */
+        .admin-log-container { background: #222; color: #00ff00; font-family: monospace; padding: 12px; border-radius: 4px; max-height: 300px; overflow-y: auto; }
+        .admin-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #444; }
+        .admin-row span { white-space: pre; }
+        .delete-btn { background: #ff4d4d; font-size: 12px; padding: 4px 8px; font-family: sans-serif; }
+        .delete-btn:hover { background: #cc0000; }
+        
+        /* Popup Window Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-box { background: white; padding: 25px; border-radius: 8px; text-align: center; max-width: 320px; width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .modal-box h4 { color: #28a745; margin-top: 0; font-size: 20px; }
+        .id-badge { background: #e9ecef; font-size: 24px; font-weight: bold; letter-spacing: 2px; color: #333; padding: 10px; border-radius: 6px; margin: 15px 0; border: 1px dashed #6c757d; }
+        .close-modal-btn { background: #28a745; width: 100%; padding: 10px; font-size: 16px; }
+        .close-modal-btn:hover { background: #218838; }
+    </style>
+</head>
+<body>
+
+    <!-- PUBLIC LIST CARD -->
+    <div class="card">
+        <h2>Public People List</h2>
+        <div class="input-group">
+            <input type="text" id="nameInput" placeholder="Enter a name...">
+            <button onclick="_0x01a()">Add Person</button>
+        </div>
+        <ul id="peopleList"></ul>
+    </div>
+
+    <!-- ID ALERT POPUP (Hidden by default) -->
+    <div id="idModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h4>Person Added!</h4>
+            <p style="font-size: 14px; color: #666;">Here is your unique registration ID. Please write it down:</p>
+            <div id="modalIdDisplay" class="id-badge">00000</div>
+            <button class="close-modal-btn" onclick="closeModal()">Got it</button>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN CARD -->
+    <div class="card admin-section">
+        <h3>Admin Access</h3>
+        <div id="loginForm" class="input-group">
+            <input type="password" id="passwordInput" placeholder="Enter Admin Password">
+            <button onclick="_0x02b()">Login</button>
+        </div>
+        <p id="loginError" style="color: red; font-size: 14px; margin-top: -10px;" class="hidden">Access Denied!</p>
+
+        <!-- SECURE DASHBOARD -->
+        <div id="adminDashboard" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <label><strong>Secure ID System Control:</strong></label>
+                <button onclick="_0x03c()" style="background: #6c757d;">Logout</button>
+            </div>
+            
+            <!-- Dashboard with interactive delete buttons -->
+            <div class="admin-log-container">
+                <div style="font-weight: bold; border-bottom: 2px solid #555; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between;">
+                    <span>ID         | NAME</span>
+                    <span style="font-family: sans-serif; font-size: 12px; margin-right: 15px;">ACTION</span>
+                </div>
+                <div id="adminLogDisplay"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SHA-256 Hash value of password "5387"
+        const _0xHASH = "42f7415494d4d87da74b42319ef58b4ecf6e80b2a8a815a5197825d192eb93e0"; 
+        let _data = JSON.parse(localStorage.getItem('savedPeople')) || [];
+
+        // Public View: Renders NAMES ONLY with completely removed delete options
+        function _0x00r() {
+            const list = document.getElementById('peopleList');
+            list.innerHTML = ''; 
+            _data.forEach((p) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${p.name}</span>`;
+                list.appendChild(li);
+            });
+            localStorage.setItem('savedPeople', JSON.stringify(_data));
+            _0x05e();
+        }
+
+        function _0x01a() {
+            const input = document.getElementById('nameInput');
+            const name = input.value.trim();
+            if (name !== '') {
+                const rId = Math.floor(10000 + Math.random() * 90000); 
+                _data.push({ id: rId, name: name });
+                input.value = '';  
+                _0x00r();      
+                showIdModal(rId);
+            }
+        }
+
+        function showIdModal(generatedId) {
+            document.getElementById('modalIdDisplay').textContent = generatedId;
+            document.getElementById('idModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('idModal').classList.add('hidden');
+        }
+
+        // Deletion algorithm is strictly tethered to the private administrative execution loop
+        function _0x04d(id) {
+            _data = _data.filter(p => p.id !== id);
+            _0x00r();            
+        }
+        
+        _checkLockoutStatus();
+
+        async function _0x02b() {
+            const typed = document.getElementById('passwordInput').value;
+            const err = document.getElementById('loginError');
+            
+            if (_checkLockoutStatus()) return;
+
+            const msgUint8 = new TextEncoder().encode(typed);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const typedHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+            if (typedHash === _0xHASH) {
+                localStorage.removeItem('_loginAttempts');
+                localStorage.removeItem('_lockoutUntil');
+                err.classList.add('hidden');
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                document.getElementById('passwordInput').value = ''; 
+                _0x05e();
+            } else {
+                let attempts = parseInt(localStorage.getItem('_loginAttempts')) || 0;
+                attempts++;
+                localStorage.setItem('_loginAttempts', attempts);
+
+                if (attempts >= 3) {
+                    const lockoutTime = Date.now() + 60000;
+                    localStorage.setItem('_lockoutUntil', lockoutTime);
+                    _checkLockoutStatus();
+                } else {
+                    err.textContent = `Access Denied! (${3 - attempts} attempts remaining)`;
+                    err.classList.remove('hidden');
+                }
+            }
+        }
+
+        function _checkLockoutStatus() {
+            const lockoutUntil = parseInt(localStorage.getItem('_lockoutUntil')) || 0;
+            const err = document.getElementById('loginError');
+            const loginBtn = document.querySelector('#loginForm button');
+            const passInput = document.getElementById('passwordInput');
+
+            if (Date.now() < lockoutUntil) {
+                const remainingSecs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+                loginBtn.disabled = true;
+                passInput.disabled = true;
+                loginBtn.style.background = '#6c757d';
+                err.textContent = `Too many failed attempts. Locked out! Try again in ${remainingSecs}s.`;
+                err.classList.remove('hidden');
+                setTimeout(_checkLockoutStatus, 1000);
+                return true;
+            }
+
+            if (loginBtn.disabled) {
+                loginBtn.disabled = false;
+                passInput.disabled = false;
+                loginBtn.style.background = '#007bff';
+                err.classList.add('hidden');
+                localStorage.removeItem('_loginAttempts');
+                localStorage.removeItem('_lockoutUntil');
+            }
+            return false;
+        }
+
+        function _0x03c() {
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        // Secure Admin Display Panel: Includes Interactive Delete Actions Only Accessible Here
+        function _0x05e() {
+            const logContainer = document.getElementById('adminLogDisplay');
+            logContainer.innerHTML = '';
+
+            if (_data.length === 0) { 
+                logContainer.innerHTML = `<div style="color: #666;">// No records found in database.</div>`; 
+                return; 
+            }
+
+            _data.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'admin-row';
+                row.innerHTML = `
+                    <span>${String(p.id).padEnd(9, ' ')} | ${p.name}</span>
+                    <button class="delete-btn" onclick="_0x04d(${p.id})">Delete</button>
+                `;
+                logContainer.appendChild(row);
+            });
+        }
+
+        _0x00r();
+    </script>
+</body>
+</html>
